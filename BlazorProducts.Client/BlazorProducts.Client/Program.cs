@@ -1,25 +1,29 @@
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
+using BlazorProducts.Client;
 using System;
-using System.Collections.Generic;
 using System.Net.Http;
-using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace BlazorProducts.Client
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
+
+// Use the new AddRootComponent method with generic type parameter
+builder.RootComponents.Add<App>("#app");
+builder.RootComponents.Add<HeadOutlet>("head::after");
+
+// Configure HttpClient with more explicit configuration
+builder.Services.AddScoped(sp => new HttpClient
 {
-	public class Program
-	{
-		public static async Task Main(string[] args)
-		{
-			var builder = WebAssemblyHostBuilder.CreateDefault(args);
-			builder.RootComponents.Add<App>("#app");
+    BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
+});
 
-			builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+// Add any additional services here
+// Example: builder.Services.AddScoped<IMyService, MyService>();
 
-			await builder.Build().RunAsync();
-		}
-	}
-}
+var app = builder.Build();
+
+// Configure the app if needed (e.g., for localization)
+// Example: await app.SetDefaultCulture();
+
+await app.RunAsync();
